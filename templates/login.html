@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login · Plant Disease Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-body">
+
+<main class="page-wrapper narrow">
+  <div class="badge">🌿 AI-Powered Detection</div>
+  <h1>Welcome</h1>
+  <p class="subtitle">Sign in to analyse your plant leaves.</p>
+
+  <div class="card">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" autocomplete="on">
+      <label class="field">
+        <span>Username</span>
+        <input type="text" name="username" placeholder="Enter your username" required autofocus>
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <div class="pw-wrap">
+          <input type="password" name="password" id="password" placeholder="Enter your password" required>
+          <button type="button" class="pw-toggle" id="pwToggle" aria-label="Show password">👁</button>
+        </div>
+      </label>
+
+      <button type="submit" class="btn">Sign in</button>
+    </form>
+  </div>
+</main>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

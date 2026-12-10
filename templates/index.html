@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant Disease Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">🌿 <span>PlantCare AI</span></div>
+  <div class="userbox">
+    <span class="hello">Hi, {{ user }}</span>
+    <a href="{{ url_for('logout') }}" class="logout">Log out</a>
+  </div>
+</header>
+
+<main class="page-wrapper">
+  <div class="badge">🌿 AI-Powered Detection</div>
+  <h1>Plant Disease <em>Predictor</em></h1>
+  <p class="subtitle">Upload a clear photo of a leaf — we'll identify any disease in seconds.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="card">
+    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+
+      <div class="drop-zone" id="dropZone">
+        <input type="file" name="file" id="fileInput" accept="image/png,image/jpeg,image/webp" required>
+        <span class="drop-icon">🍃</span>
+        <div class="drop-label"><strong>Click to upload</strong> or drag &amp; drop</div>
+        <div class="drop-hint">JPG, PNG, WEBP — max 10 MB</div>
+      </div>
+
+      <div id="preview-wrap">
+        <img id="preview" src="" alt="Leaf preview">
+        <p id="file-name"></p>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <span id="btnText">Analyse Leaf</span>
+      </button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="result-card {{ 'ok' if result.healthy else 'bad' }}" id="result">
+    <img class="result-img" src="{{ result.image }}" alt="Analysed leaf">
+
+    <div class="result-body">
+      <div class="result-label">Detection Result</div>
+      <div class="result-crop">{{ result.crop }}</div>
+      <div class="result-name">{{ result.condition }}</div>
+
+      {% if result.healthy %}
+        <span class="status-pill healthy">✅ &nbsp;Plant is healthy</span>
+      {% else %}
+        <span class="status-pill disease">⚠️ &nbsp;Disease detected</span>
+      {% endif %}
+
+      <div class="conf">
+        <div class="conf-head"><span>Confidence</span><strong>{{ result.confidence }}%</strong></div>
+        <div class="bar"><div class="bar-fill" data-width="{{ result.confidence }}"></div></div>
+      </div>
+
+      <div class="top3">
+        <div class="result-label">Top predictions</div>
+        {% for item in result.top3 %}
+        <div class="top-row">
+          <span>{{ item.name }}</span><span>{{ item.confidence }}%</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</main>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
